@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RBS Angry Birds — Superpowered Edition</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='24' fill='%23e11d48' stroke='%237f1d1d' stroke-width='3'/%3E%3Ccircle cx='24' cy='31' r='5' fill='%23fff'/%3E%3Ccircle cx='40' cy='31' r='5' fill='%23fff'/%3E%3Ccircle cx='25' cy='31' r='2.5' fill='%23111'/%3E%3Ccircle cx='39' cy='31' r='2.5' fill='%23111'/%3E%3Cpath d='M17 24 L29 28 M47 24 L35 28' stroke='%23111' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='28,36 36,36 32,44' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Main Title Screen -->
+    <div id="screen-title" class="title-overlay">
+      <div class="title-card">
+        <div class="title-badge">SUPERPOWERED EDITION &bull; 10 STAGES &bull; 60 LEVELS</div>
+        <h1 class="game-logo">RBS ANGRY BIRDS</h1>
+        <p class="title-sub">
+          Master 10 superpowered birds, conquer 10 epic realms, shatter physics fortresses, and defeat 10 mighty Pig Bosses!
+        </p>
+        <div id="title-bird-showcase" class="title-bird-showcase"></div>
+        <div class="title-actions">
+          <button id="btn-title-play" class="action-btn primary large">Play Adventure &rarr;</button>
+          <button id="btn-title-stages" class="action-btn secondary large">10 Stages Map</button>
+          <button id="btn-title-birds" class="action-btn secondary large">Bird Roster (10)</button>
+        </div>
+        <div class="title-stats">
+          <span>Stars Earned: <strong id="title-total-stars">0 / 180</strong></span>
+          <span>&bull;</span>
+          <span>Birds Unlocked: <strong id="title-birds-unlocked">3 / 10</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-group">
+        <button id="btn-home" class="hud-btn icon-btn" title="Main Menu">&#x1f3e0;</button>
+        <button id="btn-levels" class="hud-btn" title="Select Stage & Level">
+          <span>Stage <strong id="hud-stage">1</strong> &bull; Lv <strong id="hud-level">1</strong>/6</span>
+        </button>
+        <button id="btn-birds-info" class="hud-btn accent-btn" title="Bird Powers & Guide (I)">
+          <span>&#x1f985; Birds</span>
+        </button>
+      </div>
+
+      <!-- Center: Boss HP Bar OR Ability Hint -->
+      <div class="hud-center">
+        <div id="boss-hud" class="boss-hud hidden">
+          <div class="boss-hud-top">
+            <span id="boss-hud-name" class="boss-hud-name">&#x1f451; BOSS</span>
+            <span id="boss-hud-ability" class="boss-hud-ability">Charging...</span>
+          </div>
+          <div class="boss-hp-track">
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          </div>
+        </div>
+        <div id="ability-hint" class="hint-pill">
+          Drag slingshot to aim &bull; Tap mid-air or press Space for power
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="score-pill">
+          <div class="score-block">
+            <span class="score-label">SCORE</span>
+            <span id="hud-score" class="score-val">0</span>
+          </div>
+          <div class="score-divider"></div>
+          <div class="score-block">
+            <span class="score-label">BEST</span>
+            <span id="hud-best" class="score-val best">0</span>
+          </div>
+        </div>
+        <button id="btn-camera" class="hud-btn" title="Peek at target fortress (Tab)">Peek</button>
+        <button id="btn-restart" class="hud-btn icon-btn" title="Restart Level (R)">&#x21bb;</button>
+        <button id="btn-music" class="hud-btn icon-btn" title="Toggle Music">&#x1f3b5;</button>
+        <button id="btn-sound" class="hud-btn icon-btn" title="Toggle Sound FX">&#x1f50a;</button>
+      </div>
+    </header>
+
+    <!-- Bottom HUD: Interactive Bird Switcher + Level Pill -->
+    <footer class="hud-bottom">
+      <div class="bottom-left">
+        <div id="bird-queue" class="bird-queue" aria-label="Available birds — click to switch"></div>
+        <div id="switch-tip" class="switch-tip">Click a bird or press 1-9 / Q-E to switch before launching</div>
+      </div>
+      <div class="bottom-right">
+        <div id="level-name-pill" class="level-name-pill">Stage 1-1: Timber Outpost</div>
+      </div>
+    </footer>
+
+    <!-- Pre-Level Bird Briefing Modal -->
+    <div id="modal-briefing" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+      <div class="modal-card briefing-card">
+        <div class="briefing-header">
+          <div>
+            <div id="briefing-stage-tag" class="stage-tag">STAGE 1 &bull; EMERALD MEADOW</div>
+            <h2 id="briefing-title">Level 1: Timber Outpost</h2>
+            <p id="briefing-desc" class="modal-sub">Aim for structural weak points to topple the fortress.</p>
+          </div>
+          <div id="briefing-boss-badge" class="boss-warning-badge hidden">
+            &#x1f451; BOSS BATTLE
+          </div>
+        </div>
+
+        <div id="briefing-env-tip" class="env-tip-bar hidden"></div>
+
+        <div class="briefing-section-title">Your Squad for This Level</div>
+        <div id="briefing-birds-list" class="briefing-birds-grid"></div>
+
+        <div class="briefing-footer">
+          <button id="btn-briefing-stages" class="action-btn secondary">Change Stage</button>
+          <button id="btn-start-battle" class="action-btn primary">Start Battle! (Space)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game Bird Guide & Full Roster Modal -->
+    <div id="modal-birds" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="birds-modal-title">
+      <div class="modal-card birds-modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="birds-modal-title">Superpowered Bird Roster</h2>
+            <p class="modal-sub">Tap mid-air (or press Space) after launching to trigger each bird's superpower!</p>
+          </div>
+          <button id="btn-close-birds" class="hud-btn icon-btn" aria-label="Close">&times;</button>
+        </div>
+        <div id="birds-squad-section" class="hidden">
+          <div class="briefing-section-title">Active Level Squad</div>
+          <div id="birds-modal-squad" class="briefing-birds-grid"></div>
+        </div>
+        <div class="briefing-section-title" style="margin-top: 12px;">All 10 Superpowered Birds</div>
+        <div id="birds-modal-all" class="briefing-birds-grid"></div>
+      </div>
+    </div>
+
+    <!-- 10-Stage & 60-Level Select Modal -->
+    <div id="modal-levels" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+      <div class="modal-card levels-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="levels-title">World Map &mdash; 10 Stages</h2>
+            <p class="modal-sub">Each stage has 5 tactical levels + 1 Boss Battle. Earn stars to unlock new realms &amp; birds!</p>
+          </div>
+          <div class="levels-header-actions">
+            <button id="btn-unlock-all" class="hud-btn small-btn" title="Unlock all 60 levels and 10 birds for free play">Unlock All</button>
+            <button id="btn-close-levels" class="hud-btn icon-btn" aria-label="Close">&times;</button>
+          </div>
+        </div>
+
+        <div id="stages-strip" class="stages-strip"></div>
+
+        <div id="selected-stage-banner" class="selected-stage-banner">
+          <div>
+            <div id="stage-banner-title" class="stage-banner-title">Stage 1: Emerald Meadow</div>
+            <div id="stage-banner-sub" class="stage-banner-sub">Lush rolling hills &bull; Boss: Sir Oinkalot</div>
+          </div>
+          <div id="stage-banner-stars" class="stage-banner-stars">0 / 18 &#9733;</div>
+        </div>
+
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- Victory / Defeat Modal -->
+    <div id="modal-result" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card result-card">
+        <div id="result-badge" class="result-badge hidden">STAGE COMPLETE!</div>
+        <h2 id="result-title">Level Cleared!</h2>
+        <div id="result-stars" class="result-stars" aria-label="Star rating"></div>
+
+        <div id="unlock-banner" class="unlock-banner hidden">
+          <div class="unlock-banner-title">&#x2728; NEW BIRD UNLOCKED! &#x2728;</div>
+          <div id="unlock-banner-body" class="unlock-banner-body"></div>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat-row"><span>Destruction &amp; Combat</span><strong id="result-score">0</strong></div>
+          <div class="stat-row"><span>Unused Birds Bonus</span><strong id="result-bonus">+0</strong></div>
+          <div class="stat-row total"><span>Total Score</span><strong id="result-total">0</strong></div>
+          <div class="stat-row"><span>Stage Best</span><strong id="result-best">0</strong></div>
+        </div>
+        <div class="result-actions">
+          <button id="btn-result-levels" class="action-btn secondary">Stages</button>
+          <button id="btn-retry" class="action-btn secondary">Replay</button>
+          <button id="btn-next" class="action-btn primary">Next Level &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/matter.min.js"></script>
+  <script src="js/birds.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
